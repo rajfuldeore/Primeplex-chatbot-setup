@@ -52,7 +52,7 @@
         <div class="message bot-message">Hello! 👋 Welcome. How can I help you today?</div>
       </div>
 
-      <p class="demo-notice">Demo only — messages stay in this browser and aren't sent to a live assistant.</p>
+      <p class="demo-notice">Chat messages are sent to OpenAI to generate replies. Please don't share sensitive information.</p>
 
       <form id="chat-form" class="chat-form">
         <label class="visually-hidden" for="chat-input">Your message</label>
@@ -62,6 +62,7 @@
           type="text"
           placeholder="Type your message..."
           autocomplete="off"
+          maxlength="2000"
           required
         >
         <button type="submit">Send</button>

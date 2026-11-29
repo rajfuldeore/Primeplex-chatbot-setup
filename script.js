@@ -6,6 +6,9 @@ const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatMessages = document.querySelector("#chat-messages");
 const leadForm = document.querySelector("#lead-form");
+const chatSubmit = chatForm.querySelector('button[type="submit"]');
+let conversationHistory = [];
+let isSending = false;
 
 function openChat() {
   chatWidget.hidden = false;
@@ -25,6 +28,7 @@ function addMessage(text, kind) {
   message.textContent = text;
   chatMessages.append(message);
   chatMessages.scrollTop = chatMessages.scrollHeight;
+  return message;
 }
 
 chatToggle.addEventListener("click", () => {
@@ -44,22 +48,55 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-chatForm.addEventListener("submit", (event) => {
+chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = chatInput.value.trim();
 
-  if (!message) {
+  if (!message || isSending) {
     return;
   }
 
   addMessage(message, "user");
-  addMessage(
-    "Thanks for reaching out! This demo isn't connected to a live AI assistant. You can fill out the enquiry preview below; your details won't be sent or saved.",
-    "bot",
-  );
-  leadForm.hidden = false;
   chatInput.value = "";
-  chatInput.focus();
+  isSending = true;
+  chatInput.disabled = true;
+  chatSubmit.disabled = true;
+  chatForm.setAttribute("aria-busy", "true");
+  const pendingMessage = addMessage("Thinking...", "bot");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history: conversationHistory }),
+    });
+    const data = await response.json();
+
+    if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error("Chat request failed");
+    }
+
+    pendingMessage.remove();
+    addMessage(data.reply, "bot");
+    conversationHistory = [
+      ...conversationHistory,
+      { role: "user", content: message },
+      { role: "assistant", content: data.reply },
+    ].slice(-10);
+
+    if (data.suggestLead) {
+      leadForm.hidden = false;
+    }
+  } catch {
+    pendingMessage.remove();
+    addMessage("Sorry, I couldn't get a reply just now. Please try again later.", "bot");
+  } finally {
+    isSending = false;
+    chatInput.disabled = false;
+    chatSubmit.disabled = false;
+    chatForm.removeAttribute("aria-busy");
+    chatInput.focus();
+  }
 });
 
 leadForm.addEventListener("submit", (event) => {
