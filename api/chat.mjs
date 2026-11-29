@@ -52,7 +52,9 @@ export default async function handler(req, res) {
 Business context:
 ${businessContext}
 
-Answer questions using only the business context above. Never invent services, prices, or other business information. Ask relevant follow-up questions and encourage interested customers to submit an enquiry. Never claim an enquiry has been submitted.`,
+Primeplex distributes Marathi, Hindi and other Indian or international content across digital platforms, satellite television, airlines and FAST channels. Ask a useful follow-up only when the customer discusses acquisition or distribution: identify whether they represent a producer/studio, buyer/platform, or sales agent; title or catalogue stage; language and genre; market or territory; target channel type; and likely timeline.
+
+Answer questions using only the business context above. Never invent services, prices, current rights, platform relationships, release windows, or distribution outcomes. Do not claim that Primeplex has submitted a title, reached a deal, or is officially partnered with a named platform unless that fact is in the business context. Encourage interested parties to submit an enquiry. Never claim an enquiry has been submitted.`,
         input: [...safeHistory, { role: "user", content: message.trim() }],
         max_output_tokens: 400,
       }),
